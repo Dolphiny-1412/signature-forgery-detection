@@ -1,0 +1,55 @@
+########################
+# Project-specific data #
+########################
+
+# Training data (large, regenerable)
+training_data/
+images/
+
+# Model checkpoints / weights (only the small fast_cnn model is shipped)
+checkpoints/*
+!checkpoints/fast_cnn/
+checkpoints/fast_cnn/*
+!checkpoints/fast_cnn/best_checkpoint.pth
+!checkpoints/config.json
+
+# Secrets, never commit
+kaggle.json
+*.key
+.env
+
+# Logs
+logs/
+*.log
+
+########################
+# Python / tooling     #
+########################
+
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+
+.Python
+env/
+venv/
+.venv/
+ENV/
+env.bak/
+venv.bak/
+
+.vscode/
+.idea/
+
+*.log
+
+########################
+# OS / misc            #
+########################
+
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+
