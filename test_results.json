@@ -1,4 +1,5 @@
 {
+  "_note": "Synthetic self-test only. These 100% figures come from a generated synthetic set and are NOT a real evaluation of signature verification.",
   "test_metrics": {
     "accuracy": 1.0,
     "precision": 1.0,

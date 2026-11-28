@@ -663,6 +663,10 @@ RNNCNNHybrid(
         Returns:
             Tuple of (test_accuracy, val_accuracy) as floats in [0,1] or (None, None) if unavailable.
         """
+        # test_results.json holds a 100% score from a self-generated synthetic set,
+        # not a real evaluation, so the app does not show it as model accuracy.
+        return None, None
+
         results_path = Path("test_results.json")
         if not results_path.exists():
             return None, None
@@ -1149,7 +1153,7 @@ Verification Result Context:
    With a confidence of **{confidence:.1f}%**, this classification is {'highly' if confidence > 70 else 'moderately' if confidence > 40 else 'somewhat'} reliable, based on:
    - The magnitude of the distance from the decision threshold
    - The consistency of feature-level similarities across multiple convolutional layers
-   - The model's training performance (100% accuracy on test set with 0.0% Equal Error Rate)
+   - Note: no real accuracy has been measured for this small demo model; the threshold was calibrated on a single pair
 
 7. **Final Classification Decision**:
    Based on the comprehensive feature analysis through the Siamese CNN architecture, the signatures exhibit sufficient commonality in their learned embedding representations, leading to classification as **genuine**. The deep learning model identified consistent patterns in the extracted features that fall within the learned similarity threshold, indicating these signatures likely originate from the same writer.
@@ -1197,7 +1201,7 @@ Verification Result Context:
    With a confidence of **{confidence:.1f}%**, this classification is {'highly' if confidence > 70 else 'moderately' if confidence > 40 else 'somewhat'} reliable, based on:
    - The magnitude of the distance from the decision threshold
    - The consistency of feature-level discrepancies across multiple convolutional layers
-   - The model's training performance (100% accuracy on test set with 0.0% EER)
+   - Note: no real accuracy has been measured for this small demo model; the threshold was calibrated on a single pair
 
 7. **Final Classification Decision**:
    Based on the comprehensive feature analysis through the Siamese CNN architecture, the signatures exhibit insufficient commonality in their learned embedding representations, leading to classification as **forgery**. The deep learning model identified fundamental differences in the extracted features that exceed the learned similarity threshold, indicating these signatures likely originate from different writers.
