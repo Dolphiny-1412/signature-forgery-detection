@@ -1,0 +1,16 @@
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch
+streamlit
+streamlit-drawable-canvas
+numpy
+pandas
+opencv-python-headless
+Pillow
+matplotlib
+seaborn
+scikit-learn
+scikit-image
+cryptography
+pycryptodome
+tqdm
+requests
