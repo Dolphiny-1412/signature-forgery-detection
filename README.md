@@ -3,16 +3,20 @@
 > **Status note.** The Streamlit app ships with the small trained `fast_cnn` checkpoint and runs without any dataset. The default similarity threshold is **0.30**, calibrated on a genuine/forgery pair from the same writer (genuine scored about 0.44, forgery about 0.16). This is a small-sample calibration, not a full evaluation. The larger Siamese/CNN-RNN checkpoints and the training data are not in this repo; use `scripts/download_kaggle_dataset.py` and the training scripts to reproduce them.
 
 
-A comprehensive, production-ready signature verification system using Siamese CNN with strong cybersecurity practices. This system provides both a Streamlit frontend for interactive verification and a FastAPI backend for programmatic access.
+A signature verification demo built on a Siamese CNN. It has a Streamlit app for interactive verification (draw or upload two signatures), a FastAPI backend, and template encryption. It is a student project with a small trained checkpoint, not a production system and not a full evaluation.
+
+**Live demo (free Streamlit hosting, may need a click to wake up):** https://signature-forgery-check.streamlit.app/
+
+> Longer guides and older reports live in [`docs/`](docs/README.md). Their numbers are not backed by an evaluation here.
 
 ## 🌟 Features
 
-- **Writer-Independent Verification**: Uses Siamese CNN architecture for robust signature verification
+- **Writer-Independent Verification**: Uses a Siamese CNN that compares two signatures
 - **Interactive Frontend**: Streamlit app with signature drawing and upload capabilities
-- **REST API**: FastAPI server with comprehensive endpoints
+- **REST API**: FastAPI server with verification and enrollment endpoints
 - **Security**: Template encryption with Fernet and AES-GCM
 - **Docker Support**: Complete containerization with multi-stage builds
-- **Comprehensive Testing**: Unit tests for all major components
+- **Tests**: pytest unit tests (see `tests/`), including template encryption
 - **Synthetic Data**: Built-in dataset generator for immediate testing
 - **Monitoring**: Optional Prometheus and Grafana integration
 
@@ -535,10 +539,7 @@ Input Images (224x224x3)
 
 ### Model Performance
 
-- **Accuracy**: 95%+ on test set
-- **EER**: <5% (Equal Error Rate)
-- **Inference Time**: <100ms per pair (GPU)
-- **Model Size**: ~50MB
+There is **no measured accuracy or EER for this project yet.** The only calibration is the default threshold of 0.30, set from one genuine/forgery pair from one writer (see the status note at the top). A real evaluation on a public signature dataset (for example CEDAR) is planned but not done, so no accuracy, EER, speed or size figure is claimed here.
 
 ### System Requirements
 
@@ -663,7 +664,6 @@ python src/training/train.py --verbose
 ### Testing Guidelines
 
 - Write tests for new features
-- Maintain >80% code coverage
 - Test edge cases
 - Use descriptive test names
 
@@ -681,9 +681,7 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 ## 📞 Support
 
-- **Issues**: [GitHub Issues](https://github.com/your-repo/issues)
-- **Discussions**: [GitHub Discussions](https://github.com/your-repo/discussions)
-- **Email**: support@your-domain.com
+- Open an issue on this repository.
 
 ## 🔄 Changelog
 
@@ -694,8 +692,8 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 - FastAPI backend
 - Template encryption
 - Docker support
-- Comprehensive testing
+- Unit tests
 
 ---
 
-**Made with ❤️ for secure signature verification**
+
