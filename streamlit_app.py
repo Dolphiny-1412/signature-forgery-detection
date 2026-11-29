@@ -413,7 +413,22 @@ class SignatureVerificationApp:
     def _verification_tab(self):
         """Verification tab for comparing two signatures."""
         st.markdown('<h2 class="sub-header">🔍 Signature Verification</h2>', unsafe_allow_html=True)
-        
+
+        def _pick_demo(ref_choice: str, test_choice: str):
+            st.session_state['input_method_reference'] = ref_choice
+            st.session_state['input_method_test'] = test_choice
+
+        demo_col1, demo_col2, _demo_spacer = st.columns([1, 1, 2])
+        with demo_col1:
+            st.button("⚡ Try a genuine demo pair", on_click=_pick_demo,
+                      args=("Demo sample (genuine)", "Demo sample (genuine)"),
+                      help="Loads two bundled genuine signatures from the same writer and runs the comparison")
+        with demo_col2:
+            st.button("🧪 Try a forged demo sample", on_click=_pick_demo,
+                      args=("Demo sample (genuine)", "Demo sample (forgery)"),
+                      help="Loads a bundled genuine reference and a forged test signature, then runs the comparison")
+        st.caption("Demo samples are real scanned signatures bundled with the repo: two from the same writer (genuine pair) and one forgery attempt.")
+
         col1, col2 = st.columns(2)
         
         with col1:
@@ -699,12 +714,24 @@ RNNCNNHybrid(
     
     def _get_signature_input(self, key: str) -> Optional[Image.Image]:
         """Get signature input from user (draw or upload)."""
+        input_options = ["Draw", "Upload", "Demo sample (genuine)"]
+        if key == "test":
+            input_options.append("Demo sample (forgery)")
         input_method = st.radio(
             f"Choose input method for {key} signature:",
-            ["Draw", "Upload"],
+            input_options,
             key=f"input_method_{key}"
         )
-        
+
+        if input_method.startswith("Demo sample"):
+            kind = "forgery" if "forgery" in input_method else "genuine"
+            demo_path = Path(__file__).resolve().parent / "assets" / f"demo_{key}_{kind}.png"
+            if demo_path.exists():
+                st.caption("Bundled sample: a real scanned signature from a public signature dataset.")
+                return Image.open(demo_path)
+            st.warning("Demo samples are not bundled in this deployment.")
+            return None
+
         if input_method == "Draw":
             # Canvas for drawing
             if not HAS_DRAWABLE_CANVAS:
