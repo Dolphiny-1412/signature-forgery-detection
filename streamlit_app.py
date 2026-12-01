@@ -212,6 +212,71 @@ class SignatureVerificationApp:
         else:
             canvas_css = ""
 
+        if theme == "dark":
+            widget_css = """
+        /* Dark theme: one palette for every widget */
+        [data-testid="stHeader"] { background: #0e1117 !important; }
+        [data-testid="stSidebar"] { background-color: #161a23 !important; border-right: 1px solid #262b36; }
+        [data-baseweb="select"] > div, [data-baseweb="input"], [data-baseweb="input"] > div,
+        [data-baseweb="textarea"], [data-baseweb="base-input"],
+        [data-testid="stTextInput"] input, [data-testid="stNumberInput"] input {
+            background-color: #1f2430 !important; border-color: #343b4a !important; color: #fafafa !important;
+        }
+        [data-testid="stSelectbox"] input { color: #fafafa !important; -webkit-text-fill-color: #fafafa !important; }
+        [data-baseweb="popover"] ul, [data-baseweb="menu"], [data-baseweb="popover"] li {
+            background-color: #1f2430 !important; color: #fafafa !important;
+        }
+        [data-baseweb="popover"] li:hover { background-color: #2c3342 !important; }
+        [data-testid="stBaseButton-secondary"] {
+            background-color: #1f2430 !important; border: 1px solid #3b4354 !important;
+        }
+        [data-testid="stBaseButton-secondary"]:hover { border-color: #4f8cff !important; background-color: #272d3b !important; }
+        [data-testid="stBaseButton-secondary"], [data-testid="stBaseButton-secondary"] * { color: #fafafa !important; }
+        [data-testid="stBaseButton-primary"] { background-color: #3b82f6 !important; border: none !important; }
+        [data-testid="stBaseButton-primary"], [data-testid="stBaseButton-primary"] * { color: #ffffff !important; }
+        [data-testid="stSelectbox"] div:has(> input), [data-testid="stSelectbox"] div:has(> div > input),
+        [data-testid="stMultiSelect"] div:has(> input) {
+            background-color: #1f2430 !important; border-color: #343b4a !important; border-radius: 0.5rem;
+        }
+        [data-testid="stSelectbox"] svg { fill: #c9d1e0 !important; }
+        [data-testid="stAlertContainer"] { background-color: #1b2230 !important; }
+        [data-testid="stAlert"] { background-color: #1b2230 !important; border: 1px solid #2f3a4f; border-radius: 0.5rem; }
+        [data-testid="stAlert"], [data-testid="stAlert"] * { color: #e8ecf4 !important; }
+        [data-testid="stFileUploader"] section, [data-testid="stFileUploaderDropzone"] {
+            background-color: #1b2230 !important; border: 1px dashed #3b4354 !important;
+        }
+        [data-testid="stExpander"] details { background-color: #161a23 !important; border: 1px solid #262b36 !important; }
+        [data-testid="stMetric"] { background-color: #161a23; border: 1px solid #262b36; border-radius: 0.5rem; padding: 0.6rem 0.8rem; }
+        [data-testid="stDataFrame"], [data-testid="stTable"] { background-color: #161a23 !important; }
+        [data-baseweb="tab-list"] { background-color: transparent !important; }
+        hr { border-color: #262b36 !important; }
+        [data-testid="stFileUploader"], [data-testid="stFileUploader"] * { color: #fafafa !important; }
+        [data-testid="stFileUploader"] button { background-color: #2c3342 !important; border: 1px solid #3b4354 !important; }
+        """
+            result_css = """
+        .genuine { background-color: #12301f; border: 1px solid #1f6b3d; }
+        .forgery { background-color: #3a1519; border: 1px solid #8a2b36; }
+        .uncertain { background-color: #3a3112; border: 1px solid #8a7420; }
+        .verification-result, .verification-result * { color: #f3f5fa !important; }
+        """
+        else:
+            widget_css = """
+        /* Widgets with light backgrounds keep dark text */
+        [data-testid="stBaseButton-secondary"], [data-testid="stBaseButton-secondary"] *,
+        [data-testid="stSelectbox"] input, [data-testid="stAlert"], [data-testid="stAlert"] * {
+            color: #000000 !important;
+        }
+        [data-testid="stBaseButton-primary"], [data-testid="stBaseButton-primary"] * { color: #ffffff !important; }
+        /* File uploader has a dark background in the light theme */
+        [data-testid="stFileUploader"], [data-testid="stFileUploader"] * { color: #ffffff !important; }
+        """
+            result_css = """
+        .genuine { background-color: #d4edda; border: 1px solid #c3e6cb; }
+        .forgery { background-color: #f8d7da; border: 1px solid #f5c6cb; }
+        .uncertain { background-color: #fff3cd; border: 1px solid #ffeaa7; }
+        .verification-result, .verification-result * { color: #000000 !important; }
+        """
+
         st.markdown(
             f"""
         <style>
@@ -222,11 +287,15 @@ class SignatureVerificationApp:
             color: {text_color} !important;
         }}
 
-        /* Sidebar text is always white, regardless of theme */
+        /* Sidebar text follows the theme: dark text in light mode,
+           white in dark mode (the dark theme also sets a dark sidebar
+           background above). */
         [data-testid="stSidebar"],
         [data-testid="stSidebar"] * {{
-            color: #ffffff !important;
+            color: {text_color} !important;
         }}
+
+        {widget_css}
 
         .main-header {{
             font-size: 3rem;
@@ -245,28 +314,11 @@ class SignatureVerificationApp:
             border-radius: 0.5rem;
             margin: 1rem 0;
         }}
-        .genuine {{
-            background-color: #d4edda;
-            border: 1px solid #c3e6cb;
-        }}
-        .forgery {{
-            background-color: #f8d7da;
-            border: 1px solid #f5c6cb;
-        }}
-        .uncertain {{
-            background-color: #fff3cd;
-            border: 1px solid #ffeaa7;
-        }}
+        {result_css}
 
         /* Canvas theming (only applies in light mode) */
         {canvas_css}
 
-        /* File uploader text should always be white for visibility
-           since its background is dark in both themes. */
-        [data-testid="stFileUploader"],
-        [data-testid="stFileUploader"] * {{
-            color: #ffffff !important;
-        }}
         </style>
         """,
             unsafe_allow_html=True,
