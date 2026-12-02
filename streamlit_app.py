@@ -470,27 +470,28 @@ class SignatureVerificationApp:
             st.session_state['input_method_reference'] = ref_choice
             st.session_state['input_method_test'] = test_choice
 
-        demo_col1, demo_col2, _demo_spacer = st.columns([1, 1, 2])
+        demo_col1, demo_col2 = st.columns(2)
         with demo_col1:
             st.button("⚡ Try a genuine demo pair", on_click=_pick_demo,
                       args=("Demo sample (genuine)", "Demo sample (genuine)"),
+                      use_container_width=True,
                       help="Loads two bundled genuine signatures from the same writer and runs the comparison")
         with demo_col2:
             st.button("🧪 Try a forged demo sample", on_click=_pick_demo,
                       args=("Demo sample (genuine)", "Demo sample (forgery)"),
+                      use_container_width=True,
                       help="Loads a bundled genuine reference and a forged test signature, then runs the comparison")
         st.caption("Demo samples are real scanned signatures bundled with the repo: two from the same writer (genuine pair) and one forgery attempt.")
 
-        col1, col2 = st.columns(2)
-        
-        with col1:
-            st.subheader("📝 Reference Signature")
-            ref_image = self._get_signature_input("reference")
-        
-        with col2:
-            st.subheader("✍️ Test Signature")
-            test_image = self._get_signature_input("test")
-        
+        st.subheader("📝 Reference Signature")
+        ref_image = self._get_signature_input("reference")
+
+        st.subheader("✍️ Test Signature")
+        test_image = self._get_signature_input("test")
+
+        if ref_image is None or test_image is None:
+            st.info("Draw or upload both signatures, or press one of the demo buttons above, to see a result.")
+
         if ref_image is not None and test_image is not None:
             st.markdown("---")
             
@@ -536,7 +537,7 @@ class SignatureVerificationApp:
             update_streamlit=True,
             display_toolbar=False,
             height=200,
-            width=400,
+            width=320,
             drawing_mode="freedraw",
             key="signature_canvas"
         )
@@ -800,12 +801,15 @@ RNNCNNHybrid(
                 update_streamlit=True,
                 display_toolbar=True,
                 height=200,
-                width=400,
+                width=320,
                 drawing_mode="freedraw",
                 key=f"canvas_{key}"
             )
             
             if canvas_result.json_data is not None and canvas_result.image_data is not None:
+                # An untouched canvas has no strokes; treat it as "nothing drawn yet"
+                if not canvas_result.json_data.get("objects"):
+                    return None
                 return Image.fromarray(canvas_result.image_data)
         
         else:  # Upload
@@ -825,11 +829,11 @@ RNNCNNHybrid(
         # Determine result
         if similarity >= self.threshold:
             result_class = "genuine"
-            result_text = "✅ GENUINE"
+            result_text = "GENUINE"
             result_icon = "✅"
         else:
             result_class = "forgery"
-            result_text = "❌ FORGERY"
+            result_text = "FORGERY"
             result_icon = "❌"
         
         # Calculate proper confidence (0-100%)
